@@ -1,14 +1,136 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="page">
-      <!-- Перенесите вашу верстку. Удалите статичные данные. Подключите скрипт -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUREUM — Выбор даты и времени</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#">
+        <span class="brand-name">AUREUM</span>
+        <span class="brand-sub">Онлайн-запись</span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="#">Главная</a>
+        <a class="nav-link" href="#">Услуги</a>
+        <a class="nav-link nav-link--active" href="#">Запись</a>
+        <a class="nav-link" href="#">Контакты</a>
+      </nav>
+      <a class="btn btn--ghost btn--sm" href="#">← На главную</a>
     </div>
-  </body>
+  </header>
+
+  <section class="step-bar" aria-label="Этапы записи">
+    <div class="container steps">
+      <div class="step-item step-item--done">
+        <div class="step-num">✓</div>
+        <div class="step-text">
+          <span class="step-kicker">Шаг 1</span>
+          <span class="step-label">Дмитрий Волков</span>
+        </div>
+        <div class="step-line"></div>
+      </div>
+
+      <div class="step-item step-item--done">
+        <div class="step-num">✓</div>
+        <div class="step-text">
+          <span class="step-kicker">Шаг 2</span>
+          <span class="step-label">Стрижка + борода</span>
+        </div>
+        <div class="step-line"></div>
+      </div>
+
+      <div class="step-item step-item--current">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <span class="step-kicker">Шаг 3</span>
+          <span class="step-label">Дата и время</span>
+        </div>
+        <div class="step-line"></div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <span class="step-kicker">Шаг 4</span>
+          <span class="step-label">Контакты</span>
+        </div>
+        <div class="step-line"></div>
+      </div>
+
+      <div class="step-item step-item--last">
+        <div class="step-num">5</div>
+        <div class="step-text">
+          <span class="step-kicker">Шаг 5</span>
+          <span class="step-label">Подтверждение</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="booking-main">
+    <div class="container">
+      <div class="booking-head">
+        <p class="eyebrow">Шаг 3 из 5</p>
+        <h1 class="page-title">Выберите дату и время</h1>
+        <p class="page-subtitle">Мастер: Дмитрий Волков · Комплекс: стрижка + борода (60 мин)</p>
+      </div>
+
+      <div class="calendar-layout">
+        <!-- Календарь -->
+        <section class="panel" aria-label="Календарь">
+          <div class="cal-header">
+            <h2 class="cal-month" id="calendar-title">Декабрь 2026</h2>
+            <div class="cal-arrows">
+              <button class="cal-arrow" id="prev-month-btn" type="button" aria-label="Предыдущий месяц">‹</button>
+              <button class="cal-arrow" id="next-month-btn" type="button" aria-label="Следующий месяц">›</button>
+            </div>
+          </div>
+
+          <div class="cal-grid" id="calendar-grid"></div>
+
+          <div class="cal-legend">
+            <span class="legend-item"><i class="legend-dot legend-dot--active"></i>Выбрано</span>
+            <span class="legend-item"><i class="legend-dot legend-dot--busy"></i>Нет мест</span>
+          </div>
+        </section>
+
+        <!-- Сетка свободных слотов -->
+        <section class="panel" aria-label="Свободное время">
+          <div class="slots-head">
+            <div>
+              <p class="slots-kicker">Свободные слоты</p>
+              <h2 class="slots-date" id="selected-date-title">Загрузка...</h2>
+            </div>
+            <span class="slots-tz">Местное время</span>
+          </div>
+
+          <div id="time-slots-container"></div>
+        </section>
+      </div>
+
+      <div class="action-bar">
+        <a class="btn btn--ghost" href="#">← Назад к услугам</a>
+        <p class="action-summary" id="bottom-summary">Выберите дату и время</p>
+        <button class="btn btn--gold" id="next-step-btn" type="button">Перейти к контактам →</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>AUREUM · ул. Садовая, 15, Москва · +7 (495) 123-45-67</span>
+      <span>Пн–Пт: 09:00–21:00 · Сб–Вс: 10:00–19:00</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
 </html>
