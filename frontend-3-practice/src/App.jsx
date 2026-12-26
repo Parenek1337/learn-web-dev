@@ -1,59 +1,135 @@
-// App — корневой компонент приложения.
-//
-// ЗАДАНИЕ
-// --------
-// Перенесите свою страницу выбора даты и времени из нативного JS
-// на React. У вас уже есть:
-//   - готовая вёрстка (HTML);
-//   - готовые стили (CSS);
-//   - рабочий код на нативном JS (валидация дат, рендер календаря,
-//     обработчики кликов, выбор слота).
-//
-// Теперь нужно то же самое сделать в React.
-//
-// ЧТО НУЖНО СДЕЛАТЬ
-// ------------------
-// 1. Разбить страницу на компоненты. Как именно — решайте сами.
-//    Обычно выделяют: шапку, подвал, календарь, сетку слотов,
-//    нижнюю панель.
-//
-// 2. Перенести вёрстку из HTML в JSX. Стили оставить как есть,
-//    просто положить их в тот же проект (например, в src/styles/
-//    или рядом с компонентами).
-//
-// 3. Заменить нативное состояние (переменные + прямые манипуляции
-//    с DOM) на useState. Какие именно данные должны жить в состоянии —
-//    подумайте сами. Скорее всего: текущий месяц, выбранный день,
-//    выбранное время, массив слотов.
-//
-// 4. Рендер календаря и слотов делать через JSX и .map(),
-//    без innerHTML и querySelector.
-//
-// 5. Обработчики кликов — через onClick прямо в JSX,
-//    без addEventListener.
-//
-// 6. Функции для работы с датами, которые вы уже написали
-//    на нативном JS (построение сетки календаря, сравнение дат,
-//    проверка «не раньше сегодня»), можно переиспользовать.
-//    Они чистые — не зависят от React. Создайте файл
-//    src/utils/date.js и перенесите их туда.
-//
-//
-// ПОДСКАЗКА
-// ---------
-// Если что-то не работает или непонятно, как перевести нативный
-// код на React — вернитесь к лекции. Там разбирались все
-// основные приёмы: состояние, пропсы, рендер списков, колбэки.
-//
-// Ниже — пустой каркас. Здесь можно начать писать.
+import { useState } from "react";
+import { Header } from "./components/booking/Header";
+import { StepBar } from "./components/booking/StepBar";
+import { CalendarHeader } from "./components/booking/CalendarHeader";
+import { CalendarGrid } from "./components/booking/CalendarGrid";
+import { TimeSlots } from "./components/booking/TimeSlots";
+import { BookingBottomBar } from "./components/booking/BookingBottomBar";
+import { Footer } from "./components/booking/Footer";
+import {
+  formatFullDate,
+  generateSlotsForDate,
+  getToday,
+} from "./data/date";
 
-function App() {
+const today = getToday();
+const initialSlots = generateSlotsForDate(
+  today.getDate(),
+  today.getMonth(),
+  today.getFullYear()
+);
+
+function findFirstFreeTime(slotGroups) {
+  for (const group of slotGroups) {
+    const free = group.items.find((item) => !item.booked);
+    if (free) return free.time;
+  }
+  return null;
+}
+
+export default function App() {
+  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
+  const [selectedDate, setSelectedDate] = useState({
+    year: today.getFullYear(),
+    month: today.getMonth(),
+    day: today.getDate(),
+  });
+  const [slots, setSlots] = useState(initialSlots);
+  const [selectedTime, setSelectedTime] = useState(() =>
+    findFirstFreeTime(initialSlots)
+  );
+
+  const formattedDate = formatFullDate(
+    selectedDate.day,
+    selectedDate.month,
+    selectedDate.year
+  );
+
+  function handlePrevMonth() {
+    if (currentMonth === 0) {
+      setCurrentMonth(11);
+      setCurrentYear((year) => year - 1);
+    } else {
+      setCurrentMonth((month) => month - 1);
+    }
+  }
+
+  function handleNextMonth() {
+    if (currentMonth === 11) {
+      setCurrentMonth(0);
+      setCurrentYear((year) => year + 1);
+    } else {
+      setCurrentMonth((month) => month + 1);
+    }
+  }
+
+  function handleDayClick(day) {
+    setSelectedDate({ year: currentYear, month: currentMonth, day });
+    setSelectedTime(null);
+    setSlots(generateSlotsForDate(day, currentMonth, currentYear));
+  }
+
+  function handleTimeSlotClick(time) {
+    setSelectedTime(time);
+  }
+
+  function handleNextStep() {
+    if (!selectedTime) return;
+    alert(`Запись выбрана: ${formattedDate} • ${selectedTime}`);
+  }
+
   return (
-    <div>
-      {/* Начните отсюда. Например, разметьте .page, добавьте шапку,
-            основную область, подвал. */}
+    <div className="page">
+      <Header />
+      <StepBar />
+
+      <main className="booking-main">
+        <div className="container">
+          <div className="booking-head">
+            <p className="eyebrow">Шаг 3 из 5</p>
+            <h1 className="page-title">Выберите дату и время</h1>
+            <p className="page-subtitle">
+              Мастер: Дмитрий Волков · Комплекс: стрижка + борода (60 мин)
+            </p>
+          </div>
+
+          <div className="calendar-layout">
+            <section className="panel" aria-label="Календарь">
+              <CalendarHeader
+                month={currentMonth}
+                year={currentYear}
+                onPrevMonth={handlePrevMonth}
+                onNextMonth={handleNextMonth}
+              />
+              <CalendarGrid
+                currentYear={currentYear}
+                currentMonth={currentMonth}
+                selectedYear={selectedDate.year}
+                selectedMonth={selectedDate.month}
+                selectedDay={selectedDate.day}
+                today={today}
+                onSelectDay={handleDayClick}
+              />
+            </section>
+
+            <TimeSlots
+              dateLabel={formattedDate}
+              slots={slots}
+              selectedTime={selectedTime}
+              onSelectTime={handleTimeSlotClick}
+            />
+          </div>
+
+          <BookingBottomBar
+            formattedDate={formattedDate}
+            selectedTime={selectedTime}
+            onNext={handleNextStep}
+          />
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }
-
-export default App;
